@@ -3,7 +3,8 @@ import * as htmlToImage from 'html-to-image';
 import './PrintLayout.css';
 import { getArrangementModeLabel, shuffleArray } from '../utils/seatingAlgorithm';
 
-const SHUFFLE_DURATION_MS = 5000;
+const SHUFFLE_DURATION_MS = 10000;
+const SHUFFLE_FRAME_INTERVAL_MS = 140;
 
 const PrintLayout = ({
   settings,
@@ -20,12 +21,13 @@ const PrintLayout = ({
 
   const [isShuffling, setIsShuffling] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [countdown, setCountdown] = useState(5);
+  const [countdown, setCountdown] = useState(10);
   const [currentGrid, setCurrentGrid] = useState(null);
   const [selectedSwapSeat, setSelectedSwapSeat] = useState(null);
   const [scaleFactor, setScaleFactor] = useState(1);
 
   const printAreaRef = useRef(null);
+  const seatGridViewportRef = useRef(null);
   const animationFrameRef = useRef(null);
   const countdownIntervalRef = useRef(null);
 
@@ -93,24 +95,38 @@ const PrintLayout = ({
       );
 
       setCurrentGrid(frameGrid);
-      animationFrameRef.current = setTimeout(animate, 110);
+      animationFrameRef.current = setTimeout(animate, SHUFFLE_FRAME_INTERVAL_MS);
     };
 
     animate();
 
+    const scrollTimer = setTimeout(() => {
+      if (typeof seatGridViewportRef.current?.scrollIntoView === 'function') {
+        seatGridViewportRef.current.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      }
+    }, 40);
+
     countdownIntervalRef.current = setInterval(() => {
       const elapsed = Date.now() - startTime;
       const remaining = Math.max(0, SHUFFLE_DURATION_MS - elapsed);
-      setCountdown(Math.ceil(remaining / 1000));
 
       if (remaining <= 0) {
         clearTimers();
         setIsShuffling(false);
         setCurrentGrid(seatData.grid);
+        return;
       }
-    }, 200);
 
-    return () => clearTimers();
+      setCountdown(Math.ceil(remaining / 1000));
+    }, 150);
+
+    return () => {
+      clearTimeout(scrollTimer);
+      clearTimers();
+    };
   }, [seatData, seatData?.arrangedAt, clearTimers]);
 
   const handleSkipAnimation = () => {
@@ -121,14 +137,15 @@ const PrintLayout = ({
     }
   };
 
+  const seatRowsCount = seatData?.grid?.length || 0;
+  const seatColsCount = seatData?.grid?.[0]?.length || 0;
+
   // 용지 크기에 맞춘 자동 배율 계산 (가로·세로 모두 안전하게 수납)
   useEffect(() => {
-    if (!currentGrid || currentGrid.length === 0) return;
+    if (!seatRowsCount || !seatColsCount) return;
 
-    const rows = currentGrid.length;
-    const cols = currentGrid[0]?.length || 1;
     const aisleCount = Array.isArray(seatData?.verticalAisles)
-      ? seatData.verticalAisles.filter((idx) => idx >= 0 && idx < cols - 1).length
+      ? seatData.verticalAisles.filter((idx) => idx >= 0 && idx < seatColsCount - 1).length
       : 0;
 
     const seatW = 92;
@@ -136,8 +153,9 @@ const PrintLayout = ({
     const gap = 8;
     const aisleExtra = 20;
 
-    const naturalWidth = cols * seatW + Math.max(0, cols - 1) * gap + aisleCount * aisleExtra;
-    const naturalHeight = rows * seatH + Math.max(0, rows - 1) * gap;
+    const naturalWidth =
+      seatColsCount * seatW + Math.max(0, seatColsCount - 1) * gap + aisleCount * aisleExtra;
+    const naturalHeight = seatRowsCount * seatH + Math.max(0, seatRowsCount - 1) * gap;
 
     const mmToPx = 3.7795275591;
     const availW = (isLandscape ? 297 - 44 : 210 - 36) * mmToPx;
@@ -145,7 +163,7 @@ const PrintLayout = ({
 
     const nextScale = Math.min(1, availW / naturalWidth, availH / naturalHeight);
     setScaleFactor(Number(nextScale.toFixed(3)));
-  }, [currentGrid, isLandscape, seatData?.verticalAisles]);
+  }, [seatRowsCount, seatColsCount, isLandscape, seatData?.verticalAisles]);
 
   const handlePrint = () => {
     let dynamicStyle = null;
@@ -426,17 +444,17 @@ const PrintLayout = ({
 
       {/* 카운트다운 오버레이 (인쇄 제외) */}
       {isShuffling && (
-        <div className="shuffle-banner-overlay no-print" role="status" aria-live="polite">
-          <div className="shuffle-modal-card">
-            <p className="section-eyebrow">자리 배치 진행 중</p>
-            <div className="shuffle-countdown-digits">{String(countdown).padStart(2, '0')}</div>
-            <p className="shuffle-desc">
-              설정한 배치 방식과 학생별 고려사항을 반영하여 좌석을 배정하고 있습니다.
-            </p>
-            <button type="button" className="btn-filled" onClick={handleSkipAnimation}>
-              건너뛰고 바로 결과 보기
-            </button>
+        <div className="countdown-overlay no-print" role="status" aria-live="polite">
+          <div key={countdown} className="countdown-number">
+            {countdown}
           </div>
+          <button
+            type="button"
+            className="countdown-skip-btn"
+            onClick={handleSkipAnimation}
+          >
+            건너뛰기
+          </button>
         </div>
       )}
 
@@ -471,7 +489,7 @@ const PrintLayout = ({
                 {isFlipped ? '교탁 (앞쪽)' : '교실 뒤'}
               </div>
 
-              <div className="sheet-grid-viewport">
+              <div className="sheet-grid-viewport" ref={seatGridViewportRef}>
                 <div
                   className="sheet-seat-grid"
                   style={{ transform: `scale(${scaleFactor})` }}

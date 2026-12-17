@@ -59,29 +59,22 @@
   width: 100%;
   max-width: var(--page-max-width);
   margin: 0 auto;
-  padding: var(--spacing-40) var(--spacing-24) var(--spacing-80);
+  padding: var(--spacing-32) var(--spacing-24) var(--spacing-80);
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-64);
+  gap: var(--spacing-52);
 }
 
-/* 2-Column Asymmetric Editorial Hero */
+/* Compact Single-Column Typographic Hero */
 .editorial-hero {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: var(--spacing-40);
-  align-items: center;
-  padding-top: var(--spacing-12);
-}
-
-.hero-copy {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
+  gap: var(--spacing-12);
+  padding-top: var(--spacing-8);
 }
 
-.hero-copy h1 {
-  margin-top: var(--spacing-12);
+.editorial-hero h1 {
   font-size: var(--text-display);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
@@ -91,42 +84,35 @@
 }
 
 .hero-description {
-  margin-top: var(--spacing-20);
   font-size: var(--text-body);
   line-height: var(--leading-body);
   letter-spacing: var(--tracking-body);
   color: var(--color-graphite);
-  max-width: 560px;
+  max-width: 720px;
   word-break: keep-all;
 }
 
+.hero-bottom-bar {
+  margin-top: var(--spacing-12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+  flex-wrap: wrap;
+}
+
 .hero-chip-row {
-  margin-top: var(--spacing-24);
+  margin-top: 0;
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-8);
 }
 
-.hero-media-card {
+.hero-status-meta {
   display: flex;
-  flex-direction: column;
-  gap: var(--spacing-12);
-}
-
-.hero-image {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: var(--radius-cards);
-  display: block;
-}
-
-.hero-media-meta {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: var(--spacing-12);
   flex-wrap: wrap;
+  gap: var(--spacing-8);
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
   letter-spacing: var(--tracking-caption);
@@ -196,12 +182,7 @@
 
 /* Responsive Breakpoints */
 @media (max-width: 960px) {
-  .editorial-hero {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-32);
-  }
-
-  .hero-copy h1 {
+  .editorial-hero h1 {
     font-size: 36px;
     letter-spacing: -1.08px;
   }
@@ -221,7 +202,7 @@
     gap: var(--spacing-40);
   }
 
-  .hero-copy h1 {
+  .editorial-hero h1 {
     font-size: 30px;
     letter-spacing: -0.9px;
   }

@@ -158,7 +158,7 @@ function App() {
     setCurrentPage((prevPage) => {
       if (prevPage !== nextPage && typeof window !== 'undefined') {
         window.history.pushState({ jaribaechiPage: nextPage }, '');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo(0, 0);
       }
       return nextPage;
     });
@@ -354,14 +354,13 @@ function App() {
 
       <main id="top" className="app-main">
         <section className="editorial-hero" aria-labelledby="hero-heading">
-          <div className="hero-copy">
-            <p className="section-eyebrow">교실 좌석 설계 노트</p>
-            <h1 id="hero-heading">조용하고 정확한 교실 자리배치</h1>
-            <p className="hero-description">
-              짝 배치, 혼자 배치, 남녀 구분 없는 통합 랜덤 배치를 지원합니다. 붙여 앉을 학생과
-              분리할 학생, 앞·뒤·좌·우 배려 좌석까지 정확하게 반영하여 인쇄용 배치표를
-              완성하세요.
-            </p>
+          <p className="section-eyebrow">교실 좌석 설계</p>
+          <h1 id="hero-heading">학급 자리배치</h1>
+          <p className="hero-description">
+            짝 배치, 혼자 배치, 남녀 통합 랜덤 배치와 붙여 앉기·분리·배려 조건을 정확히 반영해
+            자리배치표를 만듭니다.
+          </p>
+          <div className="hero-bottom-bar">
             <div className="hero-chip-row" role="group" aria-label="빠른 자리 배치 방식 선택">
               <button
                 type="button"
@@ -387,21 +386,14 @@ function App() {
                 남녀 통합 랜덤
               </button>
             </div>
-          </div>
-
-          <div className="hero-media-card">
-            <img
-              src={`${process.env.PUBLIC_URL || '.'}/editorial-classroom.jpg`}
-              alt="정오의 자연광이 비치는 정돈된 교실 책상 풍경"
-              className="hero-image"
-            />
-            <div className="hero-media-meta">
+            <div className="hero-status-meta">
               <span>
                 {classSettings.grade}학년 {classSettings.classNumber}반 · 총{' '}
                 {classSettings.studentCount || 0}명
                 {!genderFree &&
                   ` (남 ${classSettings.maleCount || 0} · 여 ${classSettings.femaleCount || 0})`}
               </span>
+              <span aria-hidden="true">·</span>
               <span>{getArrangementModeLabel(classSettings)}</span>
             </div>
           </div>

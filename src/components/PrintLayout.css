@@ -111,47 +111,63 @@
   color: var(--color-obsidian);
 }
 
-/* Countdown Editorial Modal Overlay */
-.shuffle-banner-overlay {
+/* Unblurred Floating Countdown Overlay */
+.countdown-overlay {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background-color: rgba(255, 255, 255, 0.76);
-  backdrop-filter: blur(6px);
+  background-color: rgba(0, 0, 0, 0.34);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--spacing-24);
 }
 
-.shuffle-modal-card {
-  background-color: var(--color-paper);
-  border: 1px solid var(--color-hairline-strong);
-  border-radius: var(--radius-cards);
-  padding: var(--spacing-40);
-  max-width: 420px;
-  width: 100%;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-16);
-}
-
-.shuffle-countdown-digits {
-  font-size: 56px;
-  line-height: 1.05;
+.countdown-number {
+  font-size: clamp(7rem, 20vw, 15rem);
+  line-height: 1;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.04em;
-  font-weight: var(--font-weight-medium);
-  color: var(--color-obsidian);
+  color: var(--color-paper);
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 8px 36px rgba(0, 0, 0, 0.42);
+  user-select: none;
+  pointer-events: none;
+  animation: countdown-tick 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.shuffle-desc {
+@keyframes countdown-tick {
+  0% {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.94;
+  }
+}
+
+.countdown-skip-btn {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--color-obsidian);
+  color: var(--color-paper);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--radius-buttons);
+  padding: 10px 24px;
   font-size: var(--text-label);
-  line-height: 1.55;
-  color: var(--color-graphite);
-  word-break: keep-all;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.countdown-skip-btn:hover {
+  opacity: 0.85;
 }
 
 /* Sheet Stage & A4 Container */
@@ -303,6 +319,10 @@
 .sheet-seat-card.occupied:hover {
   border-color: var(--color-obsidian);
   background-color: var(--color-whisper);
+}
+
+.a4-sheet.is-shuffling .sheet-seat-card.occupied {
+  border-color: var(--color-obsidian);
 }
 
 .sheet-seat-card.swap-selected {
